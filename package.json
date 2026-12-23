@@ -1,0 +1,17 @@
+{
+  "name": "soda-shake-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "みんなで回して振る、オンライン版シェイク・ソーダ",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

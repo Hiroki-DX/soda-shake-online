@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>シェイク・ソーダ オンライン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="rays"></div><div id="heat"></div>
+
+<header>
+  <h1>シェイク・ソーダ</h1>
+  <div id="bar" hidden>
+    <span class="chip">部屋 <b id="code">----</b></span>
+    <button id="copy" type="button" class="small">招待リンクをコピー</button>
+  </div>
+  <ul id="players" hidden></ul>
+</header>
+
+<div id="stage" aria-label="ソーダ瓶。自分の番のときにドラッグで振る。左右の矢印キーを交互に押しても振れる" tabindex="0">
+  <div id="rig">
+    <svg id="bottle" viewBox="0 0 200 500" aria-hidden="true">
+      <defs>
+        <clipPath id="glass"><path d="M82 40 L118 40 L118 112 C118 142 166 160 166 212 L166 458 Q166 490 134 490 L66 490 Q34 490 34 458 L34 212 C34 160 82 142 82 112 Z"/></clipPath>
+        <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset=".25" stop-color="#5fd6ff"/><stop offset="1" stop-color="#1896e0"/></linearGradient>
+        <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+      </defs>
+      <path d="M82 40 L118 40 L118 112 C118 142 166 160 166 212 L166 458 Q166 490 134 490 L66 490 Q34 490 34 458 L34 212 C34 160 82 142 82 112 Z" fill="rgba(210,245,255,.18)"/>
+      <g clip-path="url(#glass)">
+        <g id="liq"><path id="surf" fill="url(#lg)"/></g>
+        <g id="bub"></g>
+      </g>
+      <path d="M82 40 L118 40 L118 112 C118 142 166 160 166 212 L166 458 Q166 490 134 490 L66 490 Q34 490 34 458 L34 212 C34 160 82 142 82 112 Z" fill="url(#gl)" stroke="#e8fbff" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 220 C50 190 70 170 88 156" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"/>
+      <rect x="47" y="236" width="9" height="200" rx="4.5" fill="#fff" opacity=".35"/>
+      <g>
+        <rect x="34" y="282" width="132" height="92" fill="#ffd400"/>
+        <rect x="34" y="282" width="132" height="10" fill="#ff3b3b"/>
+        <rect x="34" y="364" width="132" height="10" fill="#ff3b3b"/>
+        <text x="100" y="341" text-anchor="middle" font-family="Dela Gothic One, sans-serif" font-size="34" fill="#d0103a">ソーダ</text>
+        <text x="100" y="357" text-anchor="middle" font-family="M PLUS Rounded 1c, sans-serif" font-weight="800" font-size="10" fill="#0a1f55" letter-spacing="1">EXTRA FIZZ</text>
+      </g>
+      <rect x="78" y="40" width="44" height="10" rx="3" fill="#e8fbff" opacity=".9"/>
+      <rect id="mouth" x="96" y="38" width="8" height="4" fill="none"/>
+      <g id="cap">
+        <path d="M72 22 Q72 16 78 16 L122 16 Q128 16 128 22 L130 42 L70 42 Z" fill="#ff3b3b" stroke="#b3123a" stroke-width="2"/>
+        <path d="M76 24 V40 M84 24 V40 M92 24 V40 M100 24 V40 M108 24 V40 M116 24 V40 M124 24 V40" stroke="#b3123a" stroke-width="2.5" opacity=".7"/>
+        <rect x="78" y="18" width="20" height="4" rx="2" fill="#fff" opacity=".5"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<footer id="hud" hidden>
+  <div id="turn" aria-live="polite"></div>
+  <div id="timer"><i id="timebar"></i></div>
+  <div class="row">
+    <button id="pass" type="button" hidden>次の人に渡す</button>
+    <button id="start" type="button" hidden>スタート</button>
+  </div>
+  <small>1ターンに1〜10回振れる。20秒で時間切れ（0回なら強制で1回）</small>
+</footer>
+
+<canvas id="fx"></canvas>
+<div id="flash"></div>
+<div id="boom">ブシャーッ!!</div>
+
+<div id="result" hidden role="dialog" aria-live="assertive">
+  <h2>噴き出した！</h2>
+  <p><b id="rc">0</b> 回目でドカン</p>
+  <p><b id="loser"></b> の負け！</p>
+  <button id="again" type="button">もう一回</button>
+  <p id="waitHost" class="note">ホストが次のゲームを始めるのを待ってな</p>
+</div>
+
+<form id="lobby" autocomplete="off">
+  <h2>みんなで振ろう</h2>
+  <p class="note">負けそうになったら早めに次の人へ。噴き出したとき持ってた人の負けや。</p>
+  <label for="name">名前</label>
+  <input id="name" maxlength="12" placeholder="12文字まで" required>
+  <label for="room">部屋コード（参加するとき）</label>
+  <input id="room" maxlength="4" placeholder="例：AB3K" autocapitalize="characters">
+  <div class="row">
+    <button id="join" type="submit">参加する</button>
+    <button id="create" type="button" class="alt">部屋を作る</button>
+  </div>
+  <p id="err" class="err" role="alert"></p>
+</form>
+
+<div id="toast" role="status"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
