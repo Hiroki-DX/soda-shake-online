@@ -9,7 +9,7 @@ const MIN_TARGET = 60;   // 噴き出す回数の下限
 const MAX_TARGET = 100;  // 噴き出す回数の上限
 const PER_TURN = 10;     // 1ターンに振れる最大回数
 const TURN_MS = 20000;   // 1ターンの持ち時間
-const SHAKE_GAP_MS = 70; // これより短い間隔の「振り」は数えない
+const SHAKE_GAP_MS = 40; // これより短い間隔の「振り」は数えない（ブラウザ側は75ms間隔で送るので、通信の揺らぎを見込んで小さめ）
 const MAX_PLAYERS = 12;
 
 const app = express();
