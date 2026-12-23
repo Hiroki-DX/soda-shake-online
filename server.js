@@ -15,7 +15,8 @@ const MAX_PLAYERS = 12;
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 const server = http.createServer(app);
-const io = new Server(server);
+// 切断の検知を早める（ページを閉じた人を最大でも約15秒で外す）
+const io = new Server(server, { pingInterval: 8000, pingTimeout: 7000 });
 
 const rooms = new Map();
 

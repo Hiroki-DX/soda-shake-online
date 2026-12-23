@@ -138,6 +138,9 @@ socket.on('pose', (p) => { remote = { x: p.x, y: p.y, t: performance.now() }; })
 socket.on('forced', ({ id }) => toast(id === me ? '時間切れ！ 強制で1回振らされた' : `${nameOf(id)} が時間切れ。強制で1回`));
 socket.on('burst', () => burst());
 
+// ページを閉じたときは、切断の検知を待たずにすぐ抜ける
+addEventListener('pagehide', () => { if (joined) socket.emit('leave'); });
+
 socket.on('connect', () => {
   // 回線が切れて再接続したら、同じ部屋に入り直す
   if (joined) join(joined.name, joined.code, true);
